@@ -37,6 +37,20 @@ static AreaParts SplitCjkAreaName(const std::string& utf8) {
     return { utf8, {} };
 }
 
+// Escape a value for use inside a double-quoted Overpass QL string, so a
+// typed area name containing " or \ cannot break out of the string and
+// alter the query.
+static std::string EscapeOverpassString(const std::string& in) {
+    std::string out;
+    out.reserve(in.size());
+    for (char c : in) {
+        if (c == '\\' || c == '"') out += '\\';
+        if (c == '\n' || c == '\r') { out += ' '; continue; }
+        out += c;
+    }
+    return out;
+}
+
 // ── Query builder helper ──────────────────────────────────────────────────────
 
 static std::string MakeSingleAreaQuery(const char* nameTag,
@@ -44,7 +58,7 @@ static std::string MakeSingleAreaQuery(const char* nameTag,
                                        const char* key, const char* value) {
     std::ostringstream q;
     q << "[out:json][timeout:30];";
-    q << "area[\"" << nameTag << "\"=\"" << areaName << "\"]->.a;";
+    q << "area[\"" << nameTag << "\"=\"" << EscapeOverpassString(areaName) << "\"]->.a;";
     q << "(";
     q << "node[\""     << key << "\"=\"" << value << "\"](area.a);";
     q << "way[\""      << key << "\"=\"" << value << "\"](area.a);";
@@ -60,8 +74,8 @@ static std::string MakeNestedAreaQuery(const char* parentTag,
                                        const char* key, const char* value) {
     std::ostringstream q;
     q << "[out:json][timeout:30];";
-    q << "area[\"" << parentTag << "\"=\"" << parentName << "\"]->.parent;";
-    q << "area[\"" << childTag  << "\"=\"" << childName  << "\"](area.parent)->.a;";
+    q << "area[\"" << parentTag << "\"=\"" << EscapeOverpassString(parentName) << "\"]->.parent;";
+    q << "area[\"" << childTag  << "\"=\"" << EscapeOverpassString(childName)  << "\"](area.parent)->.a;";
     q << "(";
     q << "node[\""     << key << "\"=\"" << value << "\"](area.a);";
     q << "way[\""      << key << "\"=\"" << value << "\"](area.a);";

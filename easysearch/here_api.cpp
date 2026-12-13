@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <curl/curl.h>
+#include "curl_https.h"
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <cmath>
@@ -169,6 +170,7 @@ static bool QueryHere(const std::string& name, double lat, double lon,
     curl_easy_setopt(c, CURLOPT_TIMEOUT, (long)kHereTimeoutSec);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 8L);
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
+    RestrictCurlToHttps(c);
 
     CURLcode rc = curl_easy_perform(c);
     long httpCode = 0;

@@ -33,6 +33,9 @@
     <ClInclude Include="here_api.h">
       <Filter>標頭檔</Filter>
     </ClInclude>
+    <ClInclude Include="curl_https.h">
+      <Filter>標頭檔</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc">
