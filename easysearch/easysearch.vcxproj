@@ -25,6 +25,7 @@
     <ClInclude Include="search_latlon.h" />
     <ClInclude Include="search_area.h" />
     <ClInclude Include="here_api.h" />
+    <ClInclude Include="curl_https.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc" />

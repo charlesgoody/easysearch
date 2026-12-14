@@ -11,6 +11,7 @@
 #include <cwctype>
 #include <regex>
 #include <curl/curl.h>
+#include "curl_https.h"
 #include <nlohmann/json.hpp>
 #include <xlsxwriter.h>
 #include <WebView2.h>
@@ -346,6 +347,7 @@ static bool PerformOverpassPost(const std::string& endpoint, const std::string& 
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &resp);
     curl_easy_setopt(c, CURLOPT_USERAGENT, "easysearch/1.1");
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
+    RestrictCurlToHttps(c);
     curl_easy_setopt(c, CURLOPT_TIMEOUT, 35L);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 12L);
 
@@ -494,7 +496,13 @@ static void UpdateListView(HWND hList, const std::vector<PlaceItem>& items) {
 }
 
 static std::string CsvEscape(const std::string& s) {
+    // Place data comes from OpenStreetMap / HERE / web search, i.e. anyone can
+    // edit it. Prefix values that a spreadsheet would run as a formula
+    // (= + - @, tab, CR) with a single quote to block CSV injection.
     std::string out = s;
+    if (!out.empty() && (out[0] == '=' || out[0] == '+' || out[0] == '-' ||
+                         out[0] == '@' || out[0] == '\t' || out[0] == '\r'))
+        out.insert(0, 1, '\'');
     size_t pos = 0;
     while ((pos = out.find('"', pos)) != std::string::npos) {
         out.insert(pos, 1, '"');
@@ -870,6 +878,7 @@ static std::string HttpGetSimple(const std::string& url) {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/124.0.0.0 Safari/537.36");
     curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
+    RestrictCurlToHttps(c);
     curl_easy_setopt(c, CURLOPT_TIMEOUT, 15L);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 8L);
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
